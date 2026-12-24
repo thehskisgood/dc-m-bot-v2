@@ -24,7 +24,7 @@ jobs:
           Expand-Archive ffmpeg.zip -DestinationPath ffmpeg-extract
           Copy-Item (Get-ChildItem ffmpeg-extract -Recurse -Filter ffmpeg.exe | Select-Object -First 1).FullName ffmpeg.exe
       - name: Build exe
-        run: pyinstaller --onefile --noconsole --name dc-m-bot-v2 bot.py
+        run: pyinstaller --onefile --noconsole --collect-all nacl --collect-all davey --collect-all yt_dlp --collect-all pystray --name dc-m-bot-v2 bot.py
       - name: Package
         shell: pwsh
         run: |
