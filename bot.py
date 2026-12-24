@@ -8,6 +8,13 @@ from collections import deque
 from dataclasses import dataclass
 from typing import Optional
 from discord import app_commands
+try:
+    if not discord.opus.is_loaded():
+        _meipass = getattr(sys, "_MEIPASS", None)
+        if _meipass:
+            discord.opus.load_opus(os.path.join(_meipass, "discord", "bin", "libopus-0.x64.dll"))
+except Exception as _e:
+    print(f"Opus 載入失敗：{_e}")
 
 # ==============================================
 BASE = os.path.dirname(os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__))
