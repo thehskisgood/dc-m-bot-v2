@@ -20,8 +20,11 @@ def _load_token():
         t = open(tf, encoding="utf-8").read().strip()
         if t:
             return t
-    print("第一次啟動，請貼上 Discord bot token 後按 Enter：")
-    t = input("> ").strip()
+    import tkinter as tk
+    from tkinter import simpledialog
+    _r = tk.Tk(); _r.withdraw()
+    t = (simpledialog.askstring("dc-m-bot-v2", "第一次啟動，請貼上 Discord bot token：", parent=_r) or "").strip()
+    _r.destroy()
     open(tf, "w", encoding="utf-8").write(t)
     return t
 TOKEN = _load_token()
@@ -968,7 +971,31 @@ async def leave(i: discord.Interaction):
     await p.close("👋 已離開語音頻道")
 
 
+def _tray():
+    try:
+        import pystray
+        from PIL import Image, ImageDraw
+        img = Image.new("RGB", (64, 64), (88, 101, 242))
+        d = ImageDraw.Draw(img)
+        d.ellipse((14, 14, 50, 50), fill=(255, 255, 255))
+        d.text((26, 22), "♪", fill=(88, 101, 242))
+        def _open_log(icon, item):
+            os.startfile(os.path.join(BASE, "bot.log"))
+        def _quit(icon, item):
+            icon.stop()
+            os._exit(0)
+        pystray.Icon("dc-m-bot-v2", img, "dc-m-bot-v2 音樂機器人",
+                     pystray.Menu(pystray.MenuItem("開啟紀錄", _open_log),
+                                  pystray.MenuItem("結束", _quit))).run()
+    except Exception as e:
+        print(f"系統匣圖示啟動失敗（不影響使用）：{e}")
+
 if __name__ == "__main__":
+    if getattr(sys, "frozen", False):
+        _log = open(os.path.join(BASE, "bot.log"), "a", encoding="utf-8", buffering=1)
+        sys.stdout = sys.stderr = _log
+        import threading
+        threading.Thread(target=_tray, daemon=True).start()
     if sys.platform == "win32" and getattr(sys, "frozen", False):
         try:
             import winreg
@@ -984,7 +1011,14 @@ if __name__ == "__main__":
             break
         except discord.LoginFailure:
             print("Token 錯誤，請刪除 token.txt 後重新啟動")
-            input("按 Enter 關閉...")
+            try:
+                import tkinter as tk
+                from tkinter import messagebox
+                _r = tk.Tk(); _r.withdraw()
+                messagebox.showerror("dc-m-bot-v2", "Token 錯誤，請刪除 token.txt 後重新啟動")
+                _r.destroy()
+            except Exception:
+                pass
             break
         except Exception as e:
             print(f"連線中斷（{e}），10 秒後自動重連...")
