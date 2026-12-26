@@ -2,6 +2,10 @@ name: Build dc-m-bot-v2 exe
 on:
   push:
     branches: [main]
+    paths:
+      - bot.py
+      - requirements.txt
+      - README.txt
   workflow_dispatch:
 
 permissions:
